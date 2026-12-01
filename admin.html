@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Archive Hub | Rana Raga Miyasiya</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23b2283d%22/><circle cx=%2250%22 cy=%2250%22 r=%2220%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%228%22/></svg>">
+  <script src="js/theme.js"></script>
+  <style>
+    .admin-subnav {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .admin-subnav::-webkit-scrollbar {
+      display: none;
+    }
+    .admin-tab-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .admin-tab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .admin-tab-btn.active {
+      background: var(--btn-contrast-bg);
+      border-color: var(--btn-contrast-bg);
+      color: var(--btn-contrast-text);
+    }
+    .admin-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-box {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-num {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .stat-tag {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .upload-zone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 2rem 1.25rem;
+      text-align: center;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .staged-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 1.25rem;
+    }
+    .staged-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .staged-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: var(--bg-muted);
+    }
+    .staged-info {
+      padding: 8px;
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- iOS Glass Site Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-wrapper">
+        <div class="brand-mark">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        </div>
+        <div class="brand-info">
+          <h1>Club Admin Hub</h1>
+          <p>Rana Raga Miyasiya Archive</p>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle theme"></button>
+        <a href="index.html" class="btn btn-ghost btn-sm">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span>Store</span>
+        </a>
+        <button id="admin-logout-btn" class="btn btn-ghost btn-sm" style="display: none;">
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 1.5rem 1.25rem 4rem;">
+    <!-- =======================================================================
+         VIEW 1: Admin Login Screen
+         ======================================================================= -->
+    <div id="admin-login-view" class="ios-glass" style="max-width: 400px; margin: 3rem auto; border-radius: var(--radius-lg); padding: 2rem;">
+      <div style="margin-bottom: 1.5rem;">
+        <h2 style="font-family: var(--font-serif); font-size: 1.45rem;">Committee Sign In</h2>
+        <p style="color: var(--text-secondary); font-size: 0.84rem; margin-top: 2px;">
+          School Photographic Club administration panel
+        </p>
+      </div>
+
+      <form id="admin-login-form">
+        <div class="form-field-group">
+          <label class="field-label" for="login-email">Committee Account</label>
+          <input type="text" id="login-email" class="field-input" value="photoclub@dscps.lk" required />
+        </div>
+
+        <div class="form-field-group">
+          <label class="field-label" for="login-password">Access PIN / Password</label>
+          <input type="password" id="login-password" class="field-input" placeholder="Enter PIN (Default: rrm2026)" required />
+          <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">Default PIN: <code>rrm2026</code></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="padding: 10px; margin-top: 1rem;">
+          Sign In to Admin Hub
+        </button>
+      </form>
+    </div>
+
+    <!-- =======================================================================
+         VIEW 2: Admin Dashboard
+         ======================================================================= -->
+    <div id="admin-dashboard-view" style="display: none;">
+      <div class="admin-subnav">
+        <button class="admin-tab-btn active" data-tab="tab-roster">
+          <span>Order Roster (<span id="tab-orders-count">0</span>)</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="tab-upload">
+          <span>Photos & Upload</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="tab-performances">
+          <span>Performances</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="tab-pricing">
+          <span>Prints & Collage Pricing</span>
+        </button>
+        <button class="admin-tab-btn" data-tab="tab-settings">
+          <span>Order Form & Messages</span>
+        </button>
+      </div>
+
+      <!-- =====================================================================
+           TAB 1: Order Roster (Shows Single Prints & Collage Photo Strips)
+           ===================================================================== -->
+      <section id="tab-roster" class="admin-tab-pane">
+        <div class="admin-stats-strip">
+          <div class="stat-box">
+            <span class="stat-tag">Total Orders</span>
+            <span class="stat-num" id="stat-total-orders">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-tag">Total Order Value</span>
+            <span class="stat-num" id="stat-total-revenue" style="color: var(--accent);">Rs. 0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-tag">Ready for Pickup</span>
+            <span class="stat-num" id="stat-ready-orders" style="color: var(--success);">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-tag">Collected & Paid</span>
+            <span class="stat-num" id="stat-paid-orders" style="color: var(--info);">0</span>
+          </div>
+        </div>
+
+        <div class="admin-roster-toolbar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem;">
+          <div class="admin-roster-toolbar-inputs" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <input type="text" id="roster-search-input" class="field-input" style="width: 280px;" placeholder="Filter student, adm, code, IP, device..." />
+            <select id="roster-status-filter" class="field-input" style="width: 180px;">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Printing">Printing at Lab</option>
+              <option value="Ready for Collection">Ready for Collection</option>
+              <option value="Collected & Paid">Collected & Paid</option>
+            </select>
+          </div>
+
+          <button id="export-csv-btn" class="btn btn-contrast btn-sm">
+            <span>Export Roster to CSV</span>
+          </button>
+        </div>
+
+        <div class="table-container-scroll desktop-table-wrap">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Order Ref</th>
+                <th>Student Details</th>
+                <th>Parent WhatsApp</th>
+                <th>Ordered Photo Images & Sizes</th>
+                <th>Total (LKR)</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="roster-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="mobile-cards-stack" id="roster-mobile-cards"></div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 2: Batch Upload + Manage Uploaded Photos
+           ===================================================================== -->
+      <section id="tab-upload" class="admin-tab-pane" style="display: none;">
+        <div class="ios-glass" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+          <h3 style="font-family: var(--font-serif); font-size: 1.2rem; margin-bottom: 4px;">Upload Concert Photos</h3>
+          <p style="color: var(--text-secondary); font-size: 0.84rem; margin-bottom: 1.25rem;">
+            Photos are resized to ~1200px and watermarked on your device before saving.
+          </p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; margin-bottom: 1rem;">
+            <div class="form-field-group">
+              <label class="field-label" for="upload-perf-select">Assign to Performance <span class="req">*</span></label>
+              <select id="upload-perf-select" class="field-input" required></select>
+            </div>
+
+            <div class="form-field-group">
+              <label class="field-label" for="upload-mode-select">Student Grouping</label>
+              <select id="upload-mode-select" class="field-input">
+                <option value="single_student">Same Student (All photos = 1 Student)</option>
+                <option value="per_photo">Batch (Each photo = 1 Student)</option>
+              </select>
+            </div>
+
+            <div class="form-field-group" id="upload-student-label-group">
+              <label class="field-label" for="upload-student-label">Student Group Label</label>
+              <input type="text" id="upload-student-label" class="field-input" placeholder="e.g. Student #05" />
+            </div>
+
+            <div class="form-field-group">
+              <label class="field-label" for="upload-code-prefix">Photo Code Prefix</label>
+              <input type="text" id="upload-code-prefix" class="field-input" value="RRM-P1-" />
+            </div>
+          </div>
+
+          <div class="upload-zone" id="upload-dropzone">
+            <svg class="icon icon-lg" style="margin-bottom: 6px; color: var(--accent);" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <p style="font-weight: 600; font-size: 0.92rem; color: var(--text);">Click or drag & drop photos here</p>
+            <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">JPG, PNG, WEBP supported</p>
+            <input type="file" id="upload-file-input" multiple accept="image/*" style="display: none;" />
+          </div>
+
+          <div id="upload-staging-section" style="display: none; margin-top: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+              <span style="font-weight: 600; font-size: 0.88rem;">Watermarked (<span id="staging-count">0</span> items):</span>
+              <button id="commit-upload-btn" class="btn btn-primary btn-sm">
+                <span>Save All to Catalog</span>
+              </button>
+            </div>
+            <div class="staged-grid" id="upload-previews-grid"></div>
+          </div>
+        </div>
+
+        <!-- Photo Catalog Manager (Edit / Reassign Performance / Delete) -->
+        <div class="ios-glass" style="border-radius: var(--radius-md); padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem;">
+            <div>
+              <h3 style="font-family: var(--font-serif); font-size: 1.15rem;">Manage Catalog Photos</h3>
+              <p style="color: var(--text-secondary); font-size: 0.8rem;">Move photos between performances, rename, or remove.</p>
+            </div>
+            <select id="manage-photos-perf-filter" class="field-input" style="width: 220px;">
+              <option value="ALL">All Performances</option>
+            </select>
+          </div>
+
+          <div class="staged-grid" id="manage-photos-grid"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 3: Performances Manager (Add, Edit, Delete)
+           ===================================================================== -->
+      <section id="tab-performances" class="admin-tab-pane" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 1.25rem;">
+          <div>
+            <h3 style="font-family: var(--font-serif); font-size: 1.25rem;">Concert Performances</h3>
+            <p style="color: var(--text-secondary); font-size: 0.82rem;">Add, edit, or remove concert performance categories.</p>
+          </div>
+          <button id="add-perf-btn" class="btn btn-primary btn-sm">+ Add Performance</button>
+        </div>
+
+        <div class="table-container-scroll desktop-table-wrap">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Cover</th>
+                <th>Title (EN / SI)</th>
+                <th>Category</th>
+                <th>Photos</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="performances-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="mobile-cards-stack" id="performances-mobile-cards"></div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 4: Separate Single Print & Collage Pricing (LKR)
+           ===================================================================== -->
+      <section id="tab-pricing" class="admin-tab-pane" style="display: none;">
+        <!-- Single Print Pricing -->
+        <div class="ios-glass" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem;">
+            <div>
+              <h3 style="font-family: var(--font-serif); font-size: 1.2rem;">Single Photo Print Pricing (LKR)</h3>
+              <p style="color: var(--text-secondary); font-size: 0.8rem;">Prices for individual concert photo prints.</p>
+            </div>
+            <button id="add-size-row-btn" class="btn btn-ghost btn-sm">+ Add Print Size</button>
+          </div>
+
+          <div class="table-container-scroll desktop-table-wrap" style="margin-bottom: 1rem;">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Default</th>
+                  <th>Print Size Name</th>
+                  <th>Dimensions / Details</th>
+                  <th>Price in LKR (Rs.)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="pricing-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="mobile-cards-stack" id="pricing-mobile-cards" style="margin-bottom: 1rem;"></div>
+
+          <button id="save-pricing-btn" class="btn btn-primary btn-sm">
+            <span>Save Single Print Prices</span>
+          </button>
+        </div>
+
+        <!-- Separate Collage Pricing Settings -->
+        <div class="ios-glass" style="border-radius: var(--radius-md); padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem;">
+            <div>
+              <h3 style="font-family: var(--font-serif); font-size: 1.2rem;">Collage Packages & Pricing (LKR)</h3>
+              <p style="color: var(--text-secondary); font-size: 0.8rem;">Separate pricing tiers and photo count limits for custom collages.</p>
+            </div>
+            <button id="add-collage-row-btn" class="btn btn-ghost btn-sm">+ Add Collage Package</button>
+          </div>
+
+          <div class="table-container-scroll desktop-table-wrap" style="margin-bottom: 1rem;">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Default</th>
+                  <th>Collage Name</th>
+                  <th>Min Photos</th>
+                  <th>Max Photos</th>
+                  <th>Details</th>
+                  <th>Price (Rs.)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="collage-pricing-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="mobile-cards-stack" id="collage-pricing-mobile-cards" style="margin-bottom: 1rem;"></div>
+
+          <button id="save-collage-pricing-btn" class="btn btn-primary btn-sm">
+            <span>Save Collage Prices</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 5: Order Form Fields & Completion Message Customization
+           ===================================================================== -->
+      <section id="tab-settings" class="admin-tab-pane" style="display: none;">
+        <!-- Completion Message & WhatsApp Settings -->
+        <div class="ios-glass" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+          <h3 style="font-family: var(--font-serif); font-size: 1.2rem; margin-bottom: 4px;">Order Completion Message & Contact</h3>
+          <p style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 1rem;">
+            Customize what parents see immediately after submitting an order.
+          </p>
+
+          <div class="form-field-group">
+            <label class="field-label" for="setting-whatsapp-number">Club WhatsApp Number (for order copies)</label>
+            <input type="text" id="setting-whatsapp-number" class="field-input" placeholder="e.g. 94771234567" />
+          </div>
+
+          <div class="form-row-2col">
+            <div class="form-field-group">
+              <label class="field-label" for="setting-comp-title-en">Completion Heading (English)</label>
+              <input type="text" id="setting-comp-title-en" class="field-input" />
+            </div>
+            <div class="form-field-group">
+              <label class="field-label" for="setting-comp-title-si">Completion Heading (Sinhala)</label>
+              <input type="text" id="setting-comp-title-si" class="field-input" />
+            </div>
+          </div>
+
+          <div class="form-row-2col">
+            <div class="form-field-group">
+              <label class="field-label" for="setting-comp-msg-en">Completion Message (English)</label>
+              <textarea id="setting-comp-msg-en" class="field-input" rows="3"></textarea>
+            </div>
+            <div class="form-field-group">
+              <label class="field-label" for="setting-comp-msg-si">Completion Message (Sinhala)</label>
+              <textarea id="setting-comp-msg-si" class="field-input" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customizable Checkout Form Fields -->
+        <div class="ios-glass" style="border-radius: var(--radius-md); padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem;">
+            <div>
+              <h3 style="font-family: var(--font-serif); font-size: 1.2rem;">Customer Details Collected at Checkout</h3>
+              <p style="color: var(--text-secondary); font-size: 0.8rem;">Choose which fields are shown or required when parents place an order.</p>
+            </div>
+            <button id="add-checkout-field-btn" class="btn btn-ghost btn-sm">+ Add Custom Field</button>
+          </div>
+
+          <div id="checkout-fields-list" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.25rem;"></div>
+
+          <button id="save-store-settings-btn" class="btn btn-primary btn-sm">
+            <span>Save Order Form & Message Settings</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Order Detail Modal -->
+  <div class="modal-overlay" id="order-detail-modal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width: 680px;">
+      <div class="modal-head">
+        <div>
+          <span class="badge" id="detail-modal-status">Pending</span>
+          <h3 id="detail-modal-code" style="font-family: var(--font-serif); font-size: 1.15rem; margin-top: 4px;">Order Details</h3>
+        </div>
+        <button class="modal-close-icon-btn" id="order-detail-close">✕</button>
+      </div>
+      <div class="modal-body-pad">
+        <div style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 1.15rem; font-size: 0.84rem; line-height: 1.6;">
+          <div class="form-row-2col" style="gap: 6px;">
+            <div><strong>Student:</strong> <span id="detail-student-name">-</span></div>
+            <div><strong>Admission No:</strong> <span id="detail-admission-no">-</span></div>
+            <div><strong>Grade & Class:</strong> <span id="detail-grade-class">-</span></div>
+            <div><strong>Parent:</strong> <span id="detail-parent-phone">-</span></div>
+          </div>
+          <div style="margin-top: 6px; border-top: 1px solid var(--border); padding-top: 6px;">
+            <strong>Notes:</strong> <span id="detail-special-notes">None</span>
+          </div>
+        </div>
+
+        <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Ordered Items:</h4>
+        <div id="detail-photos-list" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.15rem;"></div>
+
+        <!-- Device & Network Audit (Debugging / Fraud Check) -->
+        <div id="detail-device-audit-section" style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 1.15rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h4 style="font-size: 0.86rem; font-weight: 600; margin: 0;">Device & Network Audit</h4>
+              <span id="detail-audit-repeat-badge" style="display: none; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.16); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35);"></span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="detail-copy-audit-btn" style="font-size: 0.74rem; padding: 4px 10px;">
+              Copy Debug Info
+            </button>
+          </div>
+          <div id="detail-device-audit-grid" style="font-size: 0.78rem; line-height: 1.5; color: var(--text-secondary);"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Total Payable at School:</span>
+            <div id="detail-total-amount" style="font-size: 1.2rem; font-weight: 700; color: var(--accent);">Rs. 0</div>
+          </div>
+          <a id="detail-whatsapp-btn" href="#" target="_blank" class="btn btn-sm" style="background: #16a34a; color: #fff;">
+            Message Parent
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Performance Modal -->
+  <div class="modal-overlay" id="perf-modal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width: 480px;">
+      <div class="modal-head">
+        <h3 id="perf-modal-heading" style="font-size: 1.05rem; font-weight: 600;">Add Performance</h3>
+        <button class="modal-close-icon-btn" id="perf-modal-close">✕</button>
+      </div>
+      <div class="modal-body-pad">
+        <form id="perf-form">
+          <input type="hidden" id="perf-input-id" value="" />
+          <div class="form-field-group">
+            <label class="field-label" for="perf-input-title">Title (English) <span class="req">*</span></label>
+            <input type="text" id="perf-input-title" class="field-input" placeholder="e.g. School Choir" required />
+          </div>
+          <div class="form-field-group">
+            <label class="field-label" for="perf-input-title-si">Title (Sinhala / සිංහල)</label>
+            <input type="text" id="perf-input-title-si" class="field-input" placeholder="e.g. පාසල් ගායනා කණ්ඩායම" />
+          </div>
+          <div class="form-field-group">
+            <label class="field-label" for="perf-input-category">Category Tag</label>
+            <input type="text" id="perf-input-category" class="field-input" placeholder="e.g. Vocal / Dance / Band" />
+          </div>
+          <div class="form-field-group">
+            <label class="field-label" for="perf-input-desc">Short Description</label>
+            <textarea id="perf-input-desc" class="field-input" rows="2" placeholder="Brief note..."></textarea>
+          </div>
+          <div class="form-field-group">
+            <label class="field-label" for="perf-input-cover">Cover Photo (Optional)</label>
+            <input type="file" id="perf-input-cover" class="field-input" accept="image/*" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Save Performance</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Individual Photo Modal -->
+  <div class="modal-overlay" id="edit-photo-modal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width: 440px;">
+      <div class="modal-head">
+        <h3 style="font-size: 1.05rem; font-weight: 600;">Edit Photo</h3>
+        <button class="modal-close-icon-btn" id="edit-photo-close">✕</button>
+      </div>
+      <div class="modal-body-pad">
+        <form id="edit-photo-form">
+          <input type="hidden" id="edit-photo-id" />
+          <div class="form-field-group">
+            <label class="field-label" for="edit-photo-code">Photo Code</label>
+            <input type="text" id="edit-photo-code" class="field-input" required />
+          </div>
+          <div class="form-field-group">
+            <label class="field-label" for="edit-photo-title">Photo Title</label>
+            <input type="text" id="edit-photo-title" class="field-input" required />
+          </div>
+          <div class="form-field-group">
+            <label class="field-label" for="edit-photo-perf">Assigned Performance</label>
+            <select id="edit-photo-perf" class="field-input" required></select>
+          </div>
+          <div class="form-field-group">
+            <label class="field-label" for="edit-photo-student-id">Student Group ID (same ID = grouped together)</label>
+            <input type="text" id="edit-photo-student-id" class="field-input" placeholder="e.g. stu-ch-01" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Update Photo</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single Image Full Lightbox -->
+  <div class="modal-overlay" id="image-zoom-lightbox" role="dialog" aria-modal="true">
+    <div style="position: relative; max-width: 92vw; max-height: 90vh;">
+      <button class="modal-close-icon-btn" id="image-zoom-close" style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.75); color: #fff; border-color: rgba(255,255,255,0.3); z-index: 5;">✕</button>
+      <img id="image-zoom-target" src="" style="max-width: 100%; max-height: 85vh; object-fit: contain; border-radius: var(--radius-sm); border: 1px solid var(--border);" alt="Photo Zoom" />
+    </div>
+  </div>
+
+  <!-- Universal Script Loading -->
+  <script src="js/demo-data.js"></script>
+  <script src="js/watermark-engine.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
